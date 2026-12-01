@@ -5,13 +5,18 @@ import { getTransactions } from "@/stats/transactions";
 import Link from "next/link";
 import { Suspense } from "react";
 
-export default async function Page({
-  params, // eslint-disable-line
-  searchParams,
-}: {
-  params: any,
-  searchParams: { [key: string]: string | string[] | undefined | null }
-}) {
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
+export default async function Page(
+  props: {
+    params: Promise<any>,
+    searchParams: Promise<{ [key: string]: string | string[] | undefined | null }>
+  }
+) {
+  const searchParams = await props.searchParams;
   if (!(await getSession())) {
     return <></>
   }

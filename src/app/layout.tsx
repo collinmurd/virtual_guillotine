@@ -7,6 +7,11 @@ import { Source_Code_Pro } from "next/font/google";
 import Link from "next/link";
 import { LoginButton } from "./login-button";
 
+// @next-codemod-ignore Cache Components adoption: this segment temporarily allows blocking.
+// Remove this opt-out after verifying the segment passes validation without it.
+// See: https://nextjs.org/docs/app/guides/migrating-to-cache-components
+export const instant = false;
+
 export const metadata: Metadata = {
   title: "Virtual Guillotine",
   description: "Scoreboard for our guillotine league",

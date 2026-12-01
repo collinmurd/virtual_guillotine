@@ -25,7 +25,7 @@ export async function GET(req: NextRequest) {
   tokenExp.setSeconds(tokenExp.getSeconds() + data.expires_in);
 
   await setSession(
-    cookies(),
+    await cookies(),
     {
       accessToken: data.access_token,
       tokenExp: tokenExp.toString(),

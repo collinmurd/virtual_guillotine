@@ -2,7 +2,7 @@
 import { base64url, jwtDecrypt, EncryptJWT } from 'jose';
 import { RequestCookies, ResponseCookies } from 'next/dist/compiled/@edge-runtime/cookies';
 import { ReadonlyRequestCookies } from 'next/dist/server/web/spec-extension/adapters/request-cookies';
-import { cookies, headers } from 'next/headers';
+import { cookies, headers, type UnsafeUnwrappedHeaders } from 'next/headers';
 import 'server-only';
 
 export interface SessionData {
@@ -39,15 +39,19 @@ export async function decryptSessionCookie(cookies: RequestCookies | ReadonlyReq
 }
 
 export function getSession(): SessionData | null {
-  if (!headers().get('session-accessToken')) {
+  if (!(/* @next-codemod-error Await this API and update its callers; remove the temporary UnsafeUnwrappedHeaders cast after repairing the migration. */
+  headers() as unknown as UnsafeUnwrappedHeaders).get('session-accessToken')) {
     return null;
   }
 
   return {
-    accessToken: headers().get('session-accessToken') as string,
-    tokenExp: headers().get('session-tokenExp') as string,
-    refreshToken: headers().get('session-refreshToken') as string,
-  }
+    accessToken: (/* @next-codemod-error Await this API and update its callers; remove the temporary UnsafeUnwrappedHeaders cast after repairing the migration. */
+    headers() as unknown as UnsafeUnwrappedHeaders).get('session-accessToken') as string,
+    tokenExp: (/* @next-codemod-error Await this API and update its callers; remove the temporary UnsafeUnwrappedHeaders cast after repairing the migration. */
+    headers() as unknown as UnsafeUnwrappedHeaders).get('session-tokenExp') as string,
+    refreshToken: (/* @next-codemod-error Await this API and update its callers; remove the temporary UnsafeUnwrappedHeaders cast after repairing the migration. */
+    headers() as unknown as UnsafeUnwrappedHeaders).get('session-refreshToken') as string,
+  };
 }
 
 export async function setSession(cookies: RequestCookies | ReadonlyRequestCookies | ResponseCookies, data: SessionData) {
@@ -61,5 +65,5 @@ export async function setSession(cookies: RequestCookies | ReadonlyRequestCookie
 }
 
 export async function destroySession() {
-  cookies().delete(cookieName);
+  (await cookies()).delete(cookieName);
 }

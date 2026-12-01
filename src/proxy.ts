@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { decryptSessionCookie, SessionData, setSession } from "./session";
 
-export async function middleware(req: NextRequest) {
+export async function proxy(req: NextRequest) {
   // set session headers for later use
   let session = await decryptSessionCookie(req.cookies);
   let tokenRefreshed = false;

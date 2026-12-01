@@ -10,7 +10,7 @@ export async function logIn() {
   // redirect to request_auth
   if (!session) {
     const client_id = process.env.CLIENT_ID!;
-    let redirect_uri = `${headers().get('Origin')}/guillotine/handle-login`;
+    let redirect_uri = `${(await headers()).get('Origin')}/guillotine/handle-login`;
     if (process.env.CODESPACE_NAME) {
       redirect_uri = `https://${process.env.CODESPACE_NAME}-3000.app.github.dev/guillotine/handle-login`;
     }
