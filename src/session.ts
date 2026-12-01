@@ -2,7 +2,7 @@
 import { base64url, jwtDecrypt, EncryptJWT } from 'jose';
 import { RequestCookies, ResponseCookies } from 'next/dist/compiled/@edge-runtime/cookies';
 import { ReadonlyRequestCookies } from 'next/dist/server/web/spec-extension/adapters/request-cookies';
-import { cookies, headers, type UnsafeUnwrappedHeaders } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import 'server-only';
 
 export interface SessionData {
@@ -38,19 +38,17 @@ export async function decryptSessionCookie(cookies: RequestCookies | ReadonlyReq
   });
 }
 
-export function getSession(): SessionData | null {
-  if (!(/* @next-codemod-error Await this API and update its callers; remove the temporary UnsafeUnwrappedHeaders cast after repairing the migration. */
-  headers() as unknown as UnsafeUnwrappedHeaders).get('session-accessToken')) {
+export async function getSession(): Promise<SessionData | null> {
+  const requestHeaders = await headers();
+  const accessToken = requestHeaders.get('session-accessToken');
+  if (!accessToken) {
     return null;
   }
 
   return {
-    accessToken: (/* @next-codemod-error Await this API and update its callers; remove the temporary UnsafeUnwrappedHeaders cast after repairing the migration. */
-    headers() as unknown as UnsafeUnwrappedHeaders).get('session-accessToken') as string,
-    tokenExp: (/* @next-codemod-error Await this API and update its callers; remove the temporary UnsafeUnwrappedHeaders cast after repairing the migration. */
-    headers() as unknown as UnsafeUnwrappedHeaders).get('session-tokenExp') as string,
-    refreshToken: (/* @next-codemod-error Await this API and update its callers; remove the temporary UnsafeUnwrappedHeaders cast after repairing the migration. */
-    headers() as unknown as UnsafeUnwrappedHeaders).get('session-refreshToken') as string,
+    accessToken,
+    tokenExp: requestHeaders.get('session-tokenExp') as string,
+    refreshToken: requestHeaders.get('session-refreshToken') as string,
   };
 }
 
